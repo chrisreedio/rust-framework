@@ -89,7 +89,8 @@ impl Transport for SesTransport {
             .client()
             .await
             .send_email()
-            .from_email_address(email.from().email())
+            // No `from_email_address`: SES puts it over the raw message's `From` header, which
+            // would drop the sender's display name. SES reads the sender from that header.
             .destination(destination)
             .content(EmailContent::builder().raw(raw).build())
             .set_email_tags(Some(tags).filter(|tags| !tags.is_empty()))
